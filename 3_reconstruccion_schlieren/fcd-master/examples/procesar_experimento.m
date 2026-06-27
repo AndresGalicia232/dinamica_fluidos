@@ -1,8 +1,8 @@
 % 1. Configuración de Archivos y Recorte
-nombre_video = 'gota_reconstruccion_2.avi'; 
-recorte = [914, 573, 462, 258]; 
-tiempo_inicio = 5; 
-tiempo_fin = 10; 
+nombre_video = 'f20.0_fps120_1.avi'; 
+recorte = [0.0265, 0.1225, 1.1540, 0.4840] * 1.0e+03; 
+tiempo_inicio = 0; 
+tiempo_fin = 3; 
 
 % 2. Inicialización
 disp('Inicializando el sistema óptico...');
@@ -29,28 +29,6 @@ frame_count = 1;
 H_video = []; 
 disp('Procesando video...');
 
-%{
-while hasFrame(v) && v.CurrentTime <= tiempo_fin % <- Condición de paro estricta
-    Idef_rgb = readFrame(v);
-    Idef_gray = rgb2gray(Idef_rgb);
-    Idef = double(imcrop(Idef_gray, recorte));
-
-    fIdef = fft2(Idef);
-    [u, v_disp] = fcd_dispfield(fIdef, cr, cu);
-    h = fftinvgrad(-u, -v_disp);
-
-    H_video(:,:,frame_count) = h; 
-
-    % <- Actualización dinámica de la barra de progreso
-    porcentaje = frame_count / total_frames;
-    mensaje = sprintf('Procesando fotograma %d de %d', frame_count, total_frames);
-    waitbar(porcentaje, barra_progreso, mensaje);
-
-    frame_count = frame_count + 1;
-end
-%}
-
-
 for i = 1:total_frames
     Idef_rgb = readFrame(v);
     Idef_gray = rgb2gray(Idef_rgb);
@@ -67,5 +45,9 @@ for i = 1:total_frames
     waitbar(porcentaje, barra_progreso, mensaje);
 end
 
-close(barra_progreso); % <- Cierre de la ventana
+
+close(barra_progreso); % 
 disp('Cálculo terminado Datos guardados en H_video.');
+save('salida_experimento1.mat', 'H_video', 'recorte');
+
+

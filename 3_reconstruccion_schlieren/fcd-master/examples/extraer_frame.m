@@ -1,5 +1,5 @@
 % 1. Nombre de tu archivo de video
-nombre_video = 'gota_reconstruccion_2.avi'; 
+nombre_video = 'VideoReferencia.avi'; 
 
 % Abrir el lector de video
 v = VideoReader(nombre_video);
