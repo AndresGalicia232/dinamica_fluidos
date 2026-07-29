@@ -1,6 +1,6 @@
 % 1. Configuración de Archivos y Recorte
-nombre_video = 'f20.0_fps120_1.avi'; 
-recorte = [0.0265, 0.1225, 1.1540, 0.4840] * 1.0e+03; 
+nombre_video = 'f4.0_fps120_1.avi'; 
+recorte = [0.0295, 0.1075, 1.1310, 0.5070] * 1.0e+03; 
 tiempo_inicio = 0; 
 tiempo_fin = 3; 
 

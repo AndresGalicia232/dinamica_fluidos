@@ -9,9 +9,27 @@ h_2D = squeeze(mean(H_video, 1));
 Fsx = 10; % Píxeles por centímetro (Verifica que coincida con tu FOV)
 Fst = v.FrameRate; % Fotogramas por segundo 
 
-% Elegimos los índices centrales
-idx_fotograma = round(size(h_2D, 2) / 2); 
-idx_pixel = round(size(h_2D, 1) / 2);     
+% Calculamos los límites máximos para que sepas hasta dónde puedes llegar
+total_fotogramas = size(h_2D, 2);
+total_pixeles = size(h_2D, 1);
+
+% -------------------------------------------------------------------------
+% --- ¡AQUÍ CAMBIAS LOS NÚMEROS! ---
+% -------------------------------------------------------------------------
+
+% 1. TIEMPO FIJO (Análisis Espacial)
+% Congelamos el tiempo exactamente a la mitad del video. 
+% Aquí aseguramos que el Steren Duino está operando a velocidad constante.
+idx_fotograma = 20; 
+
+% 2. POSICIÓN FIJA (Análisis Temporal)
+% Para los 20 Hz (régimen capilar que pierde energía muy rápido), 
+% analizamos a un tercio del tanque. Lo suficientemente lejos de la pala 
+% para evitar turbulencia, pero antes de que la ola muera o rebote en la pared.
+idx_pixel = 20; 
+
+% -------------------------------------------------------------------------
+% -------------------------------------------------------------------------
 
 % Extraemos las señales y eliminamos el Componente DC (Centrado en cero)
 h_espacial = h_2D(:, idx_fotograma);
@@ -23,8 +41,8 @@ h_temporal = h_temporal - mean(h_temporal);
 % Traducimos los índices a unidades físicas
 tiempo_fijo_s = (idx_fotograma - 1) / Fst; 
 posicion_fija_cm = (idx_pixel - 1) / Fsx; 
-fprintf('Análisis Espacial congelado en t = %.3f s (Fotograma %d)\n', tiempo_fijo_s, idx_fotograma);
-fprintf('Análisis Temporal congelado en x = %.3f cm (Píxel %d)\n', posicion_fija_cm, idx_pixel);
+fprintf('Análisis Espacial congelado en t = %.3f s (Fotograma %d de %d)\n', tiempo_fijo_s, idx_fotograma, total_fotogramas);
+fprintf('Análisis Temporal congelado en x = %.3f cm (Píxel %d de %d)\n', posicion_fija_cm, idx_pixel, total_pixeles);
 
 % =========================================================================
 % 2. GRÁFICAS DE SEÑALES PURAS (Dominio Físico)
@@ -54,6 +72,9 @@ grid on;
 % =========================================================================
 % 3. ANÁLISIS DE FOURIER (FFT) Y GRÁFICAS (Dominio de Frecuencias)
 % =========================================================================
+% =========================================================================
+% 3. ANÁLISIS DE FOURIER (FFT) Y GRÁFICAS (Dominio de Frecuencias)
+% =========================================================================
 fig2 = figure('Name', 'Espectros de Fourier', 'Position', [150, 150, 800, 400]);
 
 % --- FFT Espacial ---
@@ -69,7 +90,7 @@ plot(f_espacial, P1_x, 'b', 'LineWidth', 1.5);
 title('Espectro de Frecuencia Espacial');
 xlabel('Frecuencia Espacial (ciclos/cm)');
 ylabel('|P1(x)|');
-xlim([0, 0.3]); % Límite visual para bajas frecuencias
+xlim([0, 0.5]); % AMPLIADO a 0.5 para poder ver el pico espacial de 20 Hz
 grid on;
 
 % --- FFT Temporal ---
@@ -85,13 +106,12 @@ plot(f_temporal, P1_t, 'r', 'LineWidth', 1.5);
 title('Espectro de Frecuencia Temporal');
 xlabel('Frecuencia Temporal (Hz)');
 ylabel('|P1(t)|');
-xlim([0, 10]); % Límite visual ajustado al barrido (ej. 4 Hz)
+xlim([0, 30]); % AMPLIADO a 30 Hz para poder ver los picos de 12 y 20 Hz
 grid on;
-
 % --- EXPORTACIÓN PARA LATEX ---
 disp('Exportando gráficas a PDF vectorial...');
-exportgraphics(fig1, 'senales_fisicas_20Hz.pdf', 'ContentType', 'vector');
-exportgraphics(fig2, 'espectros_fourier_20Hz.pdf', 'ContentType', 'vector');
+exportgraphics(fig1, 'senales_fisicas_20Hz.0.pdf', 'ContentType', 'vector');
+exportgraphics(fig2, 'espectros_fourier_20Hz.0.pdf', 'ContentType', 'vector');
 
 % =========================================================================
 % 4. EXTRACCIÓN DE PARÁMETROS (TOTALMENTE INDEPENDIENTES)
